@@ -1,38 +1,31 @@
 
-2_Web_Para_GitHub_Actualizado.txt
-100%
 <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sistema de Matrícula Escolar</title>
+  <title>Portal de Matrícula - Padres</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
 </head>
 <body class="bg-slate-100 min-h-screen font-sans text-slate-800">
 
-  <!-- IMPORTANTE: PEGA AQUÍ LA URL DE TU APLICACIÓN WEB DE APPS SCRIPT -->
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbzRaAFXvS1uYeUJFD90sMOlWgwax8OiNZSqgMiCOHnMXRTV2KZAfkZzPYfZNvpMaHfI/exec";
   </script>
 
-  <!-- NAVBAR -->
+  <!-- NAVBAR EXCLUSIVO PARA PADRES (Sin botón de Dirección) -->
   <nav class="bg-blue-900 text-white shadow-lg">
-    <div class="max-w-5xl mx-auto px-4 py-4 flex justify-between items-center">
+    <div class="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
       <div class="flex items-center space-x-3">
         <i class="fas fa-graduation-cap text-2xl text-amber-400"></i>
-        <span id="navColegio" class="font-bold text-lg tracking-wide">Portal de Matrícula</span>
+        <span id="navColegio" class="font-bold text-lg tracking-wide">Portal de Matrícula Familiar</span>
       </div>
-      <div class="space-x-2">
-        <button onclick="mostrarVista('vistaPadre')" class="px-3 py-1.5 rounded bg-blue-800 hover:bg-blue-700 text-sm font-medium">Padres</button>
-        <button onclick="mostrarVista('vistaLoginDirectora')" class="px-3 py-1.5 rounded bg-amber-500 hover:bg-amber-600 text-blue-950 text-sm font-bold">Dirección</button>
-      </div>
+      <span class="text-xs bg-blue-800 px-3 py-1 rounded-full text-blue-200">Acceso Apoderados</span>
     </div>
   </nav>
 
   <main class="max-w-4xl mx-auto p-4 mt-6">
-    
     <!-- LOADER -->
     <div id="loader" class="hidden fixed inset-0 bg-black/40 flex items-center justify-center z-50">
       <div class="bg-white p-6 rounded-xl shadow-xl flex flex-col items-center">
@@ -41,8 +34,8 @@
       </div>
     </div>
 
-    <!-- VISTA 1: ACCESO PADRES -->
-    <section id="vistaPadre" class="bg-white rounded-2xl shadow-md p-6 md:p-8">
+    <!-- VISTA PADRES -->
+    <section class="bg-white rounded-2xl shadow-md p-6 md:p-8">
       <div id="pasoCodigo" class="max-w-md mx-auto text-center py-6">
         <div class="w-16 h-16 bg-blue-100 text-blue-900 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
           <i class="fas fa-key"></i>
@@ -53,7 +46,7 @@
         <button onclick="validarCodigo()" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-3 rounded-xl transition">Validar Código</button>
       </div>
 
-      <!-- FORMULARIO DE MATRÍCULA (Oculto hasta validar código) -->
+      <!-- FORMULARIO DE MATRÍCULA -->
       <div id="pasoFormulario" class="hidden">
         <div class="bg-blue-50 border-l-4 border-blue-600 p-4 rounded-r-xl mb-6 flex justify-between items-center">
           <div>
@@ -116,7 +109,7 @@
           <div class="bg-amber-50 border border-amber-200 rounded-xl p-4">
             <h4 class="font-bold text-amber-900 mb-2"><i class="fas fa-wallet mr-2"></i>Información para el Pago de Matrícula</h4>
             <p id="lblDatosPagoPre" class="text-sm text-amber-800 mb-3"></p>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Adjuntar Foto/Captura del Comprobante de Pago (Opcional ahora, puede hacerlo luego)</label>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Adjuntar Foto/Captura del Comprobante de Pago (Opcional ahora)</label>
             <input type="file" id="fVoucher" accept="image/*,.pdf" class="w-full text-sm bg-white border rounded-lg p-2">
           </div>
 
@@ -126,7 +119,7 @@
         </form>
       </div>
 
-      <!-- CONFIRMACIÓN FINAL Y LISTA DE ÚTILES -->
+      <!-- CONFIRMACIÓN FINAL -->
       <div id="pasoFinal" class="hidden text-center py-6">
         <div class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4 text-4xl">
           <i class="fas fa-check-circle"></i>
@@ -144,88 +137,11 @@
         </a>
       </div>
     </section>
-
-    <!-- VISTA 2: LOGIN DIRECTORA -->
-    <section id="vistaLoginDirectora" class="hidden max-w-md mx-auto bg-white rounded-2xl shadow-md p-8 text-center">
-      <div class="w-16 h-16 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
-        <i class="fas fa-user-shield"></i>
-      </div>
-      <h2 class="text-2xl font-bold mb-2">Panel de Dirección</h2>
-      <p class="text-slate-500 text-sm mb-6">Ingrese su clave administrativa para gestionar vacantes.</p>
-      <input type="password" id="inputClaveDir" placeholder="Contraseña" class="w-full border-2 border-slate-300 rounded-xl p-3 mb-4 text-center">
-      <button onclick="loginDirectora()" class="w-full bg-amber-500 hover:bg-amber-600 text-blue-950 font-bold py-3 rounded-xl">Ingresar</button>
-    </section>
-
-    <!-- VISTA 3: PANEL DIRECTORA -->
-    <section id="vistaPanelDirectora" class="hidden space-y-6">
-      <!-- Resumen de Cupos -->
-      <div class="bg-white rounded-2xl shadow-md p-6">
-        <div class="flex justify-between items-center mb-4">
-          <h2 class="text-xl font-bold text-slate-800"><i class="fas fa-th-list mr-2 text-blue-600"></i>Disponibilidad de Vacantes</h2>
-          <button onclick="loginDirectora()" class="text-sm text-blue-600 hover:underline"><i class="fas fa-sync-alt mr-1"></i>Actualizar</button>
-        </div>
-        <div id="gridCupos" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
-      </div>
-
-      <!-- Asignar Cupo -->
-      <div class="bg-white rounded-2xl shadow-md p-6">
-        <h2 class="text-xl font-bold text-slate-800 mb-4"><i class="fas fa-user-plus mr-2 text-emerald-600"></i>Asignar Nuevo Cupo</h2>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Grado a Asignar</label>
-            <select id="selGradoAsignar" class="w-full border rounded-lg p-2.5 bg-white"></select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Nombre del Padre/Apoderado</label>
-            <input type="text" id="dirApoderado" placeholder="Ej: Juan Pérez" class="w-full border rounded-lg p-2.5">
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Celular WhatsApp (9 dígitos)</label>
-            <input type="tel" id="dirCelular" placeholder="Ej: 987654321" class="w-full border rounded-lg p-2.5">
-          </div>
-        </div>
-        <button onclick="asignarCupo()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3 rounded-xl transition">
-          Reservar Cupo y Generar Enlace
-        </button>
-
-        <!-- Resultado WhatsApp -->
-        <div id="boxWhatsApp" class="hidden mt-6 bg-emerald-50 border border-emerald-200 rounded-xl p-5 flex flex-col md:flex-row justify-between items-center gap-4">
-          <div>
-            <span class="bg-emerald-600 text-white text-xs font-bold px-2.5 py-1 rounded">CÓDIGO GENERADO: <span id="resCodigo"></span></span>
-            <p class="text-sm text-emerald-900 mt-2">Vacante reservada. Haz clic en el botón para enviar el link y código al padre:</p>
-          </div>
-          <a id="btnEnviarWA" href="#" target="_blank" class="bg-green-500 hover:bg-green-600 text-white font-bold px-6 py-3 rounded-xl shadow flex items-center gap-2 whitespace-nowrap">
-            <i class="fab fa-whatsapp text-2xl"></i> Enviar por WhatsApp
-          </a>
-        </div>
-      </div>
-
-      <!-- Lista de Matrículas y Validación de Pagos -->
-      <div class="bg-white rounded-2xl shadow-md p-6 overflow-x-auto">
-        <h2 class="text-xl font-bold text-slate-800 mb-4"><i class="fas fa-clipboard-check mr-2 text-blue-600"></i>Seguimiento de Matrículas</h2>
-        <table class="w-full text-left border-collapse text-sm">
-          <thead>
-            <tr class="bg-slate-100 text-slate-600 border-b">
-              <th class="p-3">Código</th>
-              <th class="p-3">Grado</th>
-              <th class="p-3">Apoderado / Alumno</th>
-              <th class="p-3">Estado</th>
-              <th class="p-3">Voucher</th>
-              <th class="p-3">Acción</th>
-            </tr>
-          </thead>
-          <tbody id="tablaMatriculas" class="divide-y"></tbody>
-        </table>
-      </div>
-    </section>
-
   </main>
 
   <script>
     let codigoActual = "";
-    let datosPagoGlobal = "";
 
-    // Detectar si viene código en la URL (?codigo=MAT-1234)
     window.onload = () => {
       const params = new URLSearchParams(window.location.search);
       const cod = params.get('codigo');
@@ -239,26 +155,17 @@
       document.getElementById('loader').classList.toggle('hidden', !show);
     }
 
-    function mostrarVista(id) {
-      ['vistaPadre', 'vistaLoginDirectora', 'vistaPanelDirectora'].forEach(v => {
-        document.getElementById(v).classList.add('hidden');
-      });
-      document.getElementById(id).classList.remove('hidden');
-    }
-
-    // --- FUNCIONES PADRES ---
     async function validarCodigo() {
       const codigo = document.getElementById('inputCodigo').value.trim();
       if (!codigo) return alert("Por favor ingresa tu código.");
       toggleLoader(true);
       try {
-        const res = await fetch(`${API_URL}?action=validarCodigo&codigo=${codigo}`);
+        const res = await fetch(`${API_URL}?action=validarCodigo&codigo=${encodeURIComponent(codigo)}`);
         const data = await res.json();
         toggleLoader(false);
         if (!data.success) return alert(data.message);
 
         codigoActual = codigo.toUpperCase();
-        datosPagoGlobal = data.datosPago;
         document.getElementById('navColegio').innerText = data.colegio;
 
         if (data.estado === "RESERVADO") {
@@ -270,7 +177,6 @@
           document.getElementById('pasoCodigo').classList.add('hidden');
           document.getElementById('pasoFormulario').classList.remove('hidden');
         } else {
-          // Ya llenó la ficha antes, mostrar pantalla final directo
           document.getElementById('lblDatosPagoFinal').innerText = data.datosPago;
           document.getElementById('btnDescargarUtiles').href = data.linkUtiles;
           document.getElementById('pasoCodigo').classList.add('hidden');
@@ -278,7 +184,7 @@
         }
       } catch (e) {
         toggleLoader(false);
-        alert("Error de conexión. Verifica que pegaste bien la URL de Apps Script.");
+        alert("Error de conexión con el servidor.");
       }
     }
 
@@ -331,120 +237,6 @@
       reader.onload = () => resolve(reader.result);
       reader.onerror = error => reject(error);
     });
-
-    // --- FUNCIONES DIRECTORA ---
-    async function loginDirectora() {
-      const clave = document.getElementById('inputClaveDir').value;
-      toggleLoader(true);
-      const res = await fetch(API_URL, {
-        method: "POST",
-        body: JSON.stringify({ action: "loginDirectora", clave })
-      });
-      const data = await res.json();
-      toggleLoader(false);
-
-      if (!data.success) return alert(data.message);
-      renderPanelDirectora(data.datos);
-      mostrarVista('vistaPanelDirectora');
-    }
-
-    function renderPanelDirectora(datos) {
-      const grid = document.getElementById('gridCupos');
-      const select = document.getElementById('selGradoAsignar');
-      grid.innerHTML = "";
-      select.innerHTML = "";
-
-      datos.cupos.forEach(c => {
-        const color = c.disponibles > 5 ? "emerald" : (c.disponibles > 0 ? "amber" : "red");
-        grid.innerHTML += `
-          <div class="border rounded-xl p-4 bg-${color}-50/50 border-${color}-200">
-            <div class="flex justify-between items-start">
-              <div>
-                <span class="text-xs font-bold uppercase text-slate-400">${c.nivel}</span>
-                <h3 class="font-bold text-lg text-slate-800">${c.grado}</h3>
-              </div>
-              <span class="bg-${color}-100 text-${color}-800 font-bold px-3 py-1 rounded-full text-sm">
-                ${c.disponibles} libres
-              </span>
-            </div>
-            <div class="mt-3 text-xs text-slate-500 flex justify-between">
-              <span>Reservados: <b>${c.reservados}</b></span>
-              <span>Matriculados: <b>${c.matriculados}</b></span>
-              <span>Total: <b>${c.totales}</b></span>
-            </div>
-          </div>
-        `;
-        if (c.disponibles > 0) {
-          select.innerHTML += `<option value="${c.nivel}|${c.grado}">${c.nivel} - ${c.grado} (${c.disponibles} disp.)</option>`;
-        }
-      });
-
-      const tbody = document.getElementById('tablaMatriculas');
-      tbody.innerHTML = "";
-      datos.matriculas.slice().reverse().forEach(m => {
-        const badge = m.estado === "MATRICULADO" 
-          ? '<span class="bg-emerald-100 text-emerald-800 px-2 py-1 rounded text-xs font-bold">MATRICULADO</span>'
-          : (m.estado === "POR_VALIDAR_PAGO" 
-            ? '<span class="bg-amber-100 text-amber-800 px-2 py-1 rounded text-xs font-bold">POR VALIDAR</span>'
-            : '<span class="bg-slate-200 text-slate-700 px-2 py-1 rounded text-xs font-bold">RESERVADO</span>');
-
-        const voucherHtml = m.voucher && m.voucher.startsWith("http") 
-          ? `<a href="${m.voucher}" target="_blank" class="text-blue-600 underline font-medium">Ver Voucher</a>` 
-          : '<span class="text-slate-400">Pendiente</span>';
-
-        const accionHtml = m.estado !== "MATRICULADO"
-          ? `<button onclick="confirmarPago('${m.codigo}')" class="bg-blue-900 text-white px-3 py-1 rounded text-xs hover:bg-blue-800">Confirmar Pago</button>`
-          : '<i class="fas fa-check text-emerald-600"></i>';
-
-        tbody.innerHTML += `
-          <tr>
-            <td class="p-3 font-mono font-bold">${m.codigo}</td>
-            <td class="p-3">${m.grado} <span class="text-xs text-slate-400">(${m.nivel})</span></td>
-            <td class="p-3"><b>${m.apoderado}</b><br><span class="text-xs text-slate-500">${m.alumno || 'Sin llenar ficha'}</span></td>
-            <td class="p-3">${badge}</td>
-            <td class="p-3">${voucherHtml}</td>
-            <td class="p-3">${accionHtml}</td>
-          </tr>
-        `;
-      });
-    }
-
-    async function asignarCupo() {
-      const sel = document.getElementById('selGradoAsignar').value.split("|");
-      const apoderado = document.getElementById('dirApoderado').value.trim();
-      const celular = document.getElementById('dirCelular').value.trim();
-      if (!apoderado || !celular) return alert("Completa el nombre y celular del apoderado.");
-
-      toggleLoader(true);
-      const res = await fetch(API_URL, {
-        method: "POST",
-        body: JSON.stringify({ action: "asignarCupo", nivel: sel[0], grado: sel[1], apoderado, celular })
-      });
-      const data = await res.json();
-      toggleLoader(false);
-
-      if (data.success) {
-        document.getElementById('resCodigo').innerText = data.codigo;
-        document.getElementById('btnEnviarWA').href = data.urlWhatsApp;
-        document.getElementById('boxWhatsApp').classList.remove('hidden');
-        document.getElementById('dirApoderado').value = "";
-        document.getElementById('dirCelular').value = "";
-        loginDirectora(); // Recargar tabla
-      } else {
-        alert(data.message);
-      }
-    }
-
-    async function confirmarPago(codigo) {
-      if (!confirm("¿Confirmar que el pago es correcto y formalizar matrícula?")) return;
-      toggleLoader(true);
-      await fetch(API_URL, {
-        method: "POST",
-        body: JSON.stringify({ action: "confirmarPago", codigo })
-      });
-      loginDirectora();
-    }
   </script>
 </body>
 </html>
-Mostrando 2_Web_Para_GitHub_Actualizado.txt
