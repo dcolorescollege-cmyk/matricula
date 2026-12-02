@@ -1,12 +1,11 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portal de Matrícula - Padres</title>
+  <title>Portal de Matrícula Familiar</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
 </head>
 <body class="bg-slate-100 min-h-screen font-sans text-slate-800">
 
@@ -14,7 +13,27 @@
     const API_URL = "https://script.google.com/macros/s/AKfycbzRaAFXvS1uYeUJFD90sMOlWgwax8OiNZSqgMiCOHnMXRTV2KZAfkZzPYfZNvpMaHfI/exec";
   </script>
 
-  <!-- NAVBAR EXCLUSIVO PARA PADRES (Sin botón de Dirección) -->
+  <!-- MODAL MODERNO DE NOTIFICACIÓN -->
+  <div id="customModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 transition-opacity">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 text-center transform transition-all scale-100">
+      <div id="modalIconBox" class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl"></div>
+      <h3 id="modalTitle" class="text-xl font-bold text-slate-800 mb-2"></h3>
+      <p id="modalMsg" class="text-sm text-slate-600 mb-6 leading-relaxed"></p>
+      <button onclick="cerrarModal()" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-3 rounded-xl shadow transition">
+        Entendido
+      </button>
+    </div>
+  </div>
+
+  <!-- LOADER MODERNO -->
+  <div id="loader" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50">
+    <div class="bg-white p-6 rounded-2xl shadow-2xl flex flex-col items-center">
+      <div class="animate-spin rounded-full h-11 w-11 border-4 border-blue-100 border-t-blue-900 mb-3"></div>
+      <p id="loaderText" class="text-sm font-semibold text-slate-700">Procesando solicitud...</p>
+    </div>
+  </div>
+
+  <!-- NAVBAR -->
   <nav class="bg-blue-900 text-white shadow-lg">
     <div class="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
       <div class="flex items-center space-x-3">
@@ -25,107 +44,297 @@
     </div>
   </nav>
 
-  <main class="max-w-4xl mx-auto p-4 mt-6">
-    <!-- LOADER -->
-    <div id="loader" class="hidden fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-      <div class="bg-white p-6 rounded-xl shadow-xl flex flex-col items-center">
-        <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-900 mb-3"></div>
-        <p class="text-sm font-semibold text-slate-700">Procesando solicitud...</p>
-      </div>
-    </div>
-
-    <!-- VISTA PADRES -->
+  <main class="max-w-4xl mx-auto p-4 mt-6 mb-12">
     <section class="bg-white rounded-2xl shadow-md p-6 md:p-8">
+
+      <!-- PASO 1: CÓDIGO DE ACCESO -->
       <div id="pasoCodigo" class="max-w-md mx-auto text-center py-6">
         <div class="w-16 h-16 bg-blue-100 text-blue-900 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
           <i class="fas fa-key"></i>
         </div>
         <h2 class="text-2xl font-bold text-slate-800 mb-2">Ingreso de Matrícula</h2>
-        <p class="text-slate-500 text-sm mb-6">Ingresa el código enviado por dirección a tu WhatsApp para completar tu ficha.</p>
-        <input type="text" id="inputCodigo" placeholder="Ej: MAT-1234" class="w-full text-center tracking-widest text-xl font-bold border-2 border-slate-300 rounded-xl p-3 mb-4 focus:border-blue-600 outline-none">
-        <button onclick="validarCodigo()" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-3 rounded-xl transition">Validar Código</button>
+        <p class="text-slate-500 text-sm mb-6">Ingresa el código enviado por dirección a tu WhatsApp para completar la ficha del estudiante.</p>
+        <input type="text" id="inputCodigo" onkeydown="if(event.key==='Enter') validarCodigo()" placeholder="Ej: MAT-1234" class="w-full text-center tracking-widest text-xl font-bold border-2 border-slate-300 rounded-xl p-3 mb-4 focus:border-blue-600 outline-none">
+        <button onclick="validarCodigo()" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-3.5 rounded-xl shadow transition">Validar Código</button>
       </div>
 
-      <!-- FORMULARIO DE MATRÍCULA -->
+      <!-- PASO 2: FORMULARIO COMPLETO DE MATRÍCULA -->
       <div id="pasoFormulario" class="hidden">
-        <div class="bg-blue-50 border-l-4 border-blue-600 p-4 rounded-r-xl mb-6 flex justify-between items-center">
+        <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border-l-4 border-blue-600 p-4 rounded-r-xl mb-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
           <div>
-            <p class="text-xs text-blue-600 font-bold uppercase">Vacante Asignada</p>
+            <p class="text-xs text-blue-600 font-bold uppercase tracking-wider">Vacante Reservada</p>
             <h3 id="lblGradoAsignado" class="text-xl font-bold text-blue-950"></h3>
           </div>
-          <span id="lblCodigoActivo" class="bg-blue-900 text-white px-3 py-1 rounded-full text-xs font-mono"></span>
+          <span id="lblCodigoActivo" class="bg-blue-900 text-white px-3.5 py-1.5 rounded-full text-xs font-mono font-bold"></span>
         </div>
 
-        <form id="formMatricula" onsubmit="enviarMatricula(event)" class="space-y-6">
-          <div>
-            <h4 class="font-bold text-slate-700 border-b pb-2 mb-4"><i class="fas fa-child mr-2 text-blue-600"></i>Datos del Estudiante</h4>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <form id="formMatricula" onsubmit="enviarMatricula(event)" class="space-y-8">
+
+          <!-- 1. DATOS DEL ALUMNO -->
+          <div class="bg-slate-50/70 p-5 rounded-2xl border border-slate-200/80">
+            <h4 class="font-bold text-blue-950 text-base border-b border-slate-200 pb-2.5 mb-4 flex items-center">
+              <span class="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center mr-2 text-sm"><i class="fas fa-child"></i></span>
+              1. Datos del Alumno
+            </h4>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Apellidos y Nombres Completos *</label>
-                <input type="text" id="fAlumno" required class="w-full border rounded-lg p-2.5">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Apellido Paterno *</label>
+                <input type="text" id="alumnoApPat" required class="w-full bg-white border rounded-lg p-2.5 text-sm">
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">DNI del Estudiante *</label>
-                <input type="text" id="fDniAlumno" required maxlength="8" class="w-full border rounded-lg p-2.5">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Apellido Materno *</label>
+                <input type="text" id="alumnoApMat" required class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nombres *</label>
+                <input type="text" id="alumnoNombres" required class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">N° DNI *</label>
+                <input type="text" id="alumnoDni" required maxlength="8" class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Sexo *</label>
+                <select id="alumnoSexo" required class="w-full bg-white border rounded-lg p-2.5 text-sm">
+                  <option value="">Seleccione...</option>
+                  <option value="Masculino">Masculino</option>
+                  <option value="Femenino">Femenino</option>
+                </select>
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Fecha de Nacimiento *</label>
-                <input type="date" id="fFechaNac" required class="w-full border rounded-lg p-2.5">
+                <input type="date" id="alumnoFechaNac" required class="w-full bg-white border rounded-lg p-2.5 text-sm">
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Colegio de Procedencia</label>
-                <input type="text" id="fProcedencia" placeholder="Opcional si es 3 años" class="w-full border rounded-lg p-2.5">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Distrito Domicilio *</label>
+                <input type="text" id="alumnoDistrito" required placeholder="Ej: Cercado / Yanahuara" class="w-full bg-white border rounded-lg p-2.5 text-sm">
               </div>
               <div class="md:col-span-2">
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Alergias o Observaciones Médicas</label>
-                <input type="text" id="fObs" placeholder="Ninguna" class="w-full border rounded-lg p-2.5">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Dirección Exacta *</label>
+                <input type="text" id="alumnoDireccion" required class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div class="md:col-span-3">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Foto del Alumno (Tamaño Pasaporte) *</label>
+                <input type="file" id="alumnoFoto" required accept="image/*" class="w-full text-sm bg-white border rounded-lg p-2">
               </div>
             </div>
           </div>
 
-          <div>
-            <h4 class="font-bold text-slate-700 border-b pb-2 mb-4"><i class="fas fa-user-friends mr-2 text-blue-600"></i>Datos del Apoderado</h4>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- 2. DATOS DEL PADRE -->
+          <div class="bg-sky-50/40 p-5 rounded-2xl border border-sky-200/70">
+            <h4 class="font-bold text-sky-950 text-base border-b border-sky-200 pb-2.5 mb-4 flex items-center">
+              <span class="w-7 h-7 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center mr-2 text-sm"><i class="fas fa-male"></i></span>
+              2. Datos del Padre
+            </h4>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre del Apoderado *</label>
-                <input type="text" id="fApoderado" required class="w-full border rounded-lg p-2.5">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">N° DNI *</label>
+                <input type="text" id="padreDni" required maxlength="8" class="w-full bg-white border rounded-lg p-2.5 text-sm">
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">DNI del Apoderado *</label>
-                <input type="text" id="fDniApoderado" required maxlength="8" class="w-full border rounded-lg p-2.5">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Apellido Paterno *</label>
+                <input type="text" id="padreApPat" required class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Apellido Materno *</label>
+                <input type="text" id="padreApMat" required class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nombres *</label>
+                <input type="text" id="padreNombres" required class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Dirección *</label>
+                <input type="text" id="padreDireccion" required class="w-full bg-white border rounded-lg p-2.5 text-sm">
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Celular WhatsApp *</label>
-                <input type="tel" id="fCelular" required class="w-full border rounded-lg p-2.5">
+                <input type="tel" id="padreWhatsapp" required class="w-full bg-white border rounded-lg p-2.5 text-sm">
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Correo Electrónico *</label>
-                <input type="email" id="fCorreo" required class="w-full border rounded-lg p-2.5">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Email *</label>
+                <input type="email" id="padreEmail" required class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Foto DNI Padre *</label>
+                <input type="file" id="padreFotoDni" required accept="image/*,.pdf" class="w-full text-xs bg-white border rounded-lg p-2">
               </div>
             </div>
           </div>
 
-          <!-- DATOS DE PAGO Y VOUCHER -->
-          <div class="bg-amber-50 border border-amber-200 rounded-xl p-4">
-            <h4 class="font-bold text-amber-900 mb-2"><i class="fas fa-wallet mr-2"></i>Información para el Pago de Matrícula</h4>
-            <p id="lblDatosPagoPre" class="text-sm text-amber-800 mb-3"></p>
+          <!-- 3. DATOS DE LA MADRE -->
+          <div class="bg-pink-50/40 p-5 rounded-2xl border border-pink-200/70">
+            <h4 class="font-bold text-pink-950 text-base border-b border-pink-200 pb-2.5 mb-4 flex items-center">
+              <span class="w-7 h-7 rounded-lg bg-pink-100 text-pink-700 flex items-center justify-center mr-2 text-sm"><i class="fas fa-female"></i></span>
+              3. Datos de la Madre
+            </h4>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">N° DNI *</label>
+                <input type="text" id="madreDni" required maxlength="8" class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Apellido Paterno *</label>
+                <input type="text" id="madreApPat" required class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Apellido Materno *</label>
+                <input type="text" id="madreApMat" required class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nombres *</label>
+                <input type="text" id="madreNombres" required class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Dirección *</label>
+                <input type="text" id="madreDireccion" required class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Celular WhatsApp *</label>
+                <input type="tel" id="madreWhatsapp" required class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Email *</label>
+                <input type="email" id="madreEmail" required class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Foto DNI Madre *</label>
+                <input type="file" id="madreFotoDni" required accept="image/*,.pdf" class="w-full text-xs bg-white border rounded-lg p-2">
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. APODERADO (OPCIONAL) -->
+          <div class="bg-purple-50/40 p-5 rounded-2xl border border-purple-200/70">
+            <h4 class="font-bold text-purple-950 text-base border-b border-purple-200 pb-2.5 mb-4 flex items-center">
+              <span class="w-7 h-7 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center mr-2 text-sm"><i class="fas fa-user-tie"></i></span>
+              4. Apoderado (Opcional — llenar solo si es distinto a los padres)
+            </h4>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">N° DNI</label>
+                <input type="text" id="apodDni" maxlength="8" class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Apellido Paterno</label>
+                <input type="text" id="apodApPat" class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Apellido Materno</label>
+                <input type="text" id="apodApMat" class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nombres</label>
+                <input type="text" id="apodNombres" class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Dirección</label>
+                <input type="text" id="apodDireccion" class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Celular WhatsApp</label>
+                <input type="tel" id="apodWhatsapp" class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Email</label>
+                <input type="email" id="apodEmail" class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Foto DNI Apoderado</label>
+                <input type="file" id="apodFotoDni" accept="image/*,.pdf" class="w-full text-xs bg-white border rounded-lg p-2">
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. ADJUNTAR DOCUMENTOS DEL ALUMNO -->
+          <div class="bg-emerald-50/40 p-5 rounded-2xl border border-emerald-200/70">
+            <h4 class="font-bold text-emerald-950 text-base border-b border-emerald-200 pb-2.5 mb-4 flex items-center">
+              <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center mr-2 text-sm"><i class="fas fa-folder-open"></i></span>
+              5. Documentos del Alumno
+            </h4>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">DNI Frente del Alumno *</label>
+                <input type="file" id="docDniFrente" required accept="image/*,.pdf" class="w-full text-xs bg-white border rounded-lg p-2">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">DNI Posterior del Alumno *</label>
+                <input type="file" id="docDniPost" required accept="image/*,.pdf" class="w-full text-xs bg-white border rounded-lg p-2">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Carnet de Vacunación *</label>
+                <input type="file" id="docVacunas" required accept="image/*,.pdf" class="w-full text-xs bg-white border rounded-lg p-2">
+              </div>
+            </div>
+          </div>
+
+          <!-- 6. EMERGENCIA Y AUTORIZACIÓN DE RECOJO -->
+          <div class="bg-orange-50/40 p-5 rounded-2xl border border-orange-200/70 space-y-5">
+            <div>
+              <h4 class="font-bold text-orange-950 text-base border-b border-orange-200 pb-2.5 mb-4 flex items-center">
+                <span class="w-7 h-7 rounded-lg bg-orange-100 text-orange-700 flex items-center justify-center mr-2 text-sm"><i class="fas fa-phone-alt"></i></span>
+                6. Contacto de Emergencia y Autorización para Recoger al Niño
+              </h4>
+              <p class="text-xs text-slate-500 mb-3">En caso los padres no contesten, ¿con quién nos podemos comunicar?</p>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">N° Teléfono de Emergencia *</label>
+                  <input type="tel" id="emergenciaTel" required class="w-full bg-white border rounded-lg p-2.5 text-sm">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre de la Persona *</label>
+                  <input type="text" id="emergenciaNombre" required class="w-full bg-white border rounded-lg p-2.5 text-sm">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Parentesco *</label>
+                  <input type="text" id="emergenciaParentesco" required placeholder="Ej: Abuela / Tía" class="w-full bg-white border rounded-lg p-2.5 text-sm">
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-orange-200/60">
+              <label class="block text-xs font-bold text-slate-700 mb-2">Autorización para recoger al niño *</label>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
+                <label class="flex items-center gap-2 bg-white border rounded-lg p-2.5 cursor-pointer text-sm">
+                  <input type="radio" name="autorizacionRecojo" value="Padre" onchange="toggleOtrosRecojo()" required> Padre
+                </label>
+                <label class="flex items-center gap-2 bg-white border rounded-lg p-2.5 cursor-pointer text-sm">
+                  <input type="radio" name="autorizacionRecojo" value="Madre" onchange="toggleOtrosRecojo()"> Madre
+                </label>
+                <label class="flex items-center gap-2 bg-white border rounded-lg p-2.5 cursor-pointer text-sm">
+                  <input type="radio" name="autorizacionRecojo" value="Ambos" onchange="toggleOtrosRecojo()" checked> Ambos
+                </label>
+                <label class="flex items-center gap-2 bg-white border rounded-lg p-2.5 cursor-pointer text-sm">
+                  <input type="radio" name="autorizacionRecojo" value="Otros" onchange="toggleOtrosRecojo()"> Otros
+                </label>
+              </div>
+              <div id="boxOtrosRecojo" class="hidden">
+                <input type="text" id="autorizacionOtros" placeholder="Indique nombre completo, DNI y parentesco de la persona autorizada" class="w-full bg-white border rounded-lg p-2.5 text-sm">
+              </div>
+            </div>
+          </div>
+
+          <!-- 7. DATOS DE PAGO Y VOUCHER -->
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-5">
+            <h4 class="font-bold text-amber-900 mb-2"><i class="fas fa-wallet mr-2"></i>7. Información para el Pago de Matrícula</h4>
+            <p id="lblDatosPagoPre" class="text-sm text-amber-800 mb-3 bg-white/70 p-3 rounded-lg border border-amber-200/60"></p>
             <label class="block text-xs font-bold text-slate-700 mb-1">Adjuntar Foto/Captura del Comprobante de Pago (Opcional ahora)</label>
             <input type="file" id="fVoucher" accept="image/*,.pdf" class="w-full text-sm bg-white border rounded-lg p-2">
           </div>
 
-          <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl shadow-lg transition text-lg">
-            Completar y Enviar Matrícula
+          <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-4 rounded-xl shadow-lg transition text-lg">
+            <i class="fas fa-paper-plane mr-2"></i> Completar y Enviar Matrícula
           </button>
         </form>
       </div>
 
-      <!-- CONFIRMACIÓN FINAL -->
+      <!-- PASO 3: CONFIRMACIÓN FINAL Y LISTA DE ÚTILES -->
       <div id="pasoFinal" class="hidden text-center py-6">
         <div class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4 text-4xl">
           <i class="fas fa-check-circle"></i>
         </div>
         <h2 class="text-2xl font-bold text-slate-800 mb-2">¡Ficha de Matrícula Registrada!</h2>
-        <p class="text-slate-600 mb-6">Tus datos han sido enviados a dirección. Guarda esta información importante:</p>
+        <p class="text-slate-600 mb-6">Tus datos y documentos han sido enviados a dirección. Guarda esta información importante:</p>
 
         <div class="bg-slate-50 border rounded-xl p-5 max-w-lg mx-auto mb-6 text-left">
           <p class="text-xs font-bold uppercase text-slate-400 mb-1">Cuentas Bancarias / Medios de Pago</p>
@@ -136,11 +345,43 @@
           <i class="fas fa-file-pdf text-xl"></i> Descargar Lista de Útiles del Grado
         </a>
       </div>
+
     </section>
   </main>
 
   <script>
     let codigoActual = "";
+
+    function mostrarModal(titulo, mensaje, tipo = "info") {
+      const iconBox = document.getElementById('modalIconBox');
+      if (tipo === "error") {
+        iconBox.className = "w-16 h-16 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-4 text-3xl";
+        iconBox.innerHTML = '<i class="fas fa-exclamation-circle"></i>';
+      } else if (tipo === "success") {
+        iconBox.className = "w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4 text-3xl";
+        iconBox.innerHTML = '<i class="fas fa-check-circle"></i>';
+      } else {
+        iconBox.className = "w-16 h-16 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-4 text-3xl";
+        iconBox.innerHTML = '<i class="fas fa-info-circle"></i>';
+      }
+      document.getElementById('modalTitle').innerText = titulo;
+      document.getElementById('modalMsg').innerText = mensaje;
+      document.getElementById('customModal').classList.remove('hidden');
+    }
+
+    function cerrarModal() {
+      document.getElementById('customModal').classList.add('hidden');
+    }
+
+    function toggleLoader(show, texto = "Procesando solicitud...") {
+      document.getElementById('loaderText').innerText = texto;
+      document.getElementById('loader').classList.toggle('hidden', !show);
+    }
+
+    function toggleOtrosRecojo() {
+      const val = document.querySelector('input[name="autorizacionRecojo"]:checked').value;
+      document.getElementById('boxOtrosRecojo').classList.toggle('hidden', val !== "Otros");
+    }
 
     window.onload = () => {
       const params = new URLSearchParams(window.location.search);
@@ -151,19 +392,15 @@
       }
     };
 
-    function toggleLoader(show) {
-      document.getElementById('loader').classList.toggle('hidden', !show);
-    }
-
     async function validarCodigo() {
       const codigo = document.getElementById('inputCodigo').value.trim();
-      if (!codigo) return alert("Por favor ingresa tu código.");
-      toggleLoader(true);
+      if (!codigo) return mostrarModal("Código requerido", "Por favor ingresa el código enviado por dirección.", "info");
+      toggleLoader(true, "Validando código de vacante...");
       try {
         const res = await fetch(`${API_URL}?action=validarCodigo&codigo=${encodeURIComponent(codigo)}`);
         const data = await res.json();
         toggleLoader(false);
-        if (!data.success) return alert(data.message);
+        if (!data.success) return mostrarModal("Código no válido", data.message, "error");
 
         codigoActual = codigo.toUpperCase();
         document.getElementById('navColegio').innerText = data.colegio;
@@ -171,63 +408,134 @@
         if (data.estado === "RESERVADO") {
           document.getElementById('lblGradoAsignado').innerText = `${data.grado} - ${data.nivel}`;
           document.getElementById('lblCodigoActivo').innerText = codigoActual;
-          document.getElementById('fApoderado').value = data.apoderado || "";
-          document.getElementById('fCelular').value = data.celular || "";
           document.getElementById('lblDatosPagoPre').innerText = data.datosPago;
           document.getElementById('pasoCodigo').classList.add('hidden');
           document.getElementById('pasoFormulario').classList.remove('hidden');
         } else {
           document.getElementById('lblDatosPagoFinal').innerText = data.datosPago;
-          document.getElementById('btnDescargarUtiles').href = data.linkUtiles;
+          const btnUtiles = document.getElementById('btnDescargarUtiles');
+          if (data.linkUtiles && data.linkUtiles !== "#") {
+            btnUtiles.href = data.linkUtiles;
+            btnUtiles.classList.remove('hidden');
+          } else {
+            btnUtiles.classList.add('hidden');
+          }
           document.getElementById('pasoCodigo').classList.add('hidden');
           document.getElementById('pasoFinal').classList.remove('hidden');
         }
       } catch (e) {
         toggleLoader(false);
-        alert("Error de conexión con el servidor.");
+        mostrarModal("Error de conexión", "No se pudo conectar con el servidor. Intenta nuevamente.", "error");
       }
+    }
+
+    async function leerArchivo(inputId) {
+      const inp = document.getElementById(inputId);
+      if (inp && inp.files.length > 0) {
+        const file = inp.files[0];
+        const b64 = await toBase64(file);
+        return { b64, name: file.name };
+      }
+      return { b64: "", name: "" };
     }
 
     async function enviarMatricula(e) {
       e.preventDefault();
-      toggleLoader(true);
+      toggleLoader(true, "Subiendo documentos y guardando ficha... Esto puede tomar unos segundos.");
 
-      let archivoBase64 = "";
-      let archivoNombre = "";
-      const fileInput = document.getElementById('fVoucher');
-      if (fileInput.files.length > 0) {
-        const file = fileInput.files[0];
-        archivoNombre = file.name;
-        archivoBase64 = await toBase64(file);
-      }
+      try {
+        const fotoAlumno = await leerArchivo('alumnoFoto');
+        const fotoPadre = await leerArchivo('padreFotoDni');
+        const fotoMadre = await leerArchivo('madreFotoDni');
+        const fotoApod = await leerArchivo('apodFotoDni');
+        const dniFrente = await leerArchivo('docDniFrente');
+        const dniPost = await leerArchivo('docDniPost');
+        const vacunas = await leerArchivo('docVacunas');
+        const voucher = await leerArchivo('fVoucher');
 
-      const payload = {
-        action: "completarMatricula",
-        codigo: codigoActual,
-        alumno: document.getElementById('fAlumno').value,
-        dniAlumno: document.getElementById('fDniAlumno').value,
-        fechaNac: document.getElementById('fFechaNac').value,
-        procedencia: document.getElementById('fProcedencia').value,
-        observaciones: document.getElementById('fObs').value,
-        apoderado: document.getElementById('fApoderado').value,
-        dniApoderado: document.getElementById('fDniApoderado').value,
-        celular: document.getElementById('fCelular').value,
-        correo: document.getElementById('fCorreo').value,
-        archivoBase64,
-        archivoNombre
-      };
+        const ficha = {
+          alumnoApPat: document.getElementById('alumnoApPat').value.trim(),
+          alumnoApMat: document.getElementById('alumnoApMat').value.trim(),
+          alumnoNombres: document.getElementById('alumnoNombres').value.trim(),
+          alumnoDni: document.getElementById('alumnoDni').value.trim(),
+          alumnoFotoB64: fotoAlumno.b64,
+          alumnoFotoName: fotoAlumno.name,
+          alumnoSexo: document.getElementById('alumnoSexo').value,
+          alumnoFechaNac: document.getElementById('alumnoFechaNac').value,
+          alumnoDistrito: document.getElementById('alumnoDistrito').value.trim(),
+          alumnoDireccion: document.getElementById('alumnoDireccion').value.trim(),
 
-      const res = await fetch(API_URL, { method: "POST", body: JSON.stringify(payload) });
-      const data = await res.json();
-      toggleLoader(false);
+          padreDni: document.getElementById('padreDni').value.trim(),
+          padreApPat: document.getElementById('padreApPat').value.trim(),
+          padreApMat: document.getElementById('padreApMat').value.trim(),
+          padreNombres: document.getElementById('padreNombres').value.trim(),
+          padreDireccion: document.getElementById('padreDireccion').value.trim(),
+          padreWhatsapp: document.getElementById('padreWhatsapp').value.trim(),
+          padreEmail: document.getElementById('padreEmail').value.trim(),
+          padreFotoDniB64: fotoPadre.b64,
+          padreFotoDniName: fotoPadre.name,
 
-      if (data.success) {
-        document.getElementById('lblDatosPagoFinal').innerText = data.datosPago;
-        document.getElementById('btnDescargarUtiles').href = data.linkUtiles;
-        document.getElementById('pasoFormulario').classList.add('hidden');
-        document.getElementById('pasoFinal').classList.remove('hidden');
-      } else {
-        alert(data.message);
+          madreDni: document.getElementById('madreDni').value.trim(),
+          madreApPat: document.getElementById('madreApPat').value.trim(),
+          madreApMat: document.getElementById('madreApMat').value.trim(),
+          madreNombres: document.getElementById('madreNombres').value.trim(),
+          madreDireccion: document.getElementById('madreDireccion').value.trim(),
+          madreWhatsapp: document.getElementById('madreWhatsapp').value.trim(),
+          madreEmail: document.getElementById('madreEmail').value.trim(),
+          madreFotoDniB64: fotoMadre.b64,
+          madreFotoDniName: fotoMadre.name,
+
+          apodDni: document.getElementById('apodDni').value.trim(),
+          apodApPat: document.getElementById('apodApPat').value.trim(),
+          apodApMat: document.getElementById('apodApMat').value.trim(),
+          apodNombres: document.getElementById('apodNombres').value.trim(),
+          apodDireccion: document.getElementById('apodDireccion').value.trim(),
+          apodWhatsapp: document.getElementById('apodWhatsapp').value.trim(),
+          apodEmail: document.getElementById('apodEmail').value.trim(),
+          apodFotoDniB64: fotoApod.b64,
+          apodFotoDniName: fotoApod.name,
+
+          docDniFrenteB64: dniFrente.b64,
+          docDniFrenteName: dniFrente.name,
+          docDniPostB64: dniPost.b64,
+          docDniPostName: dniPost.name,
+          docVacunasB64: vacunas.b64,
+          docVacunasName: vacunas.name,
+
+          emergenciaTel: document.getElementById('emergenciaTel').value.trim(),
+          emergenciaNombre: document.getElementById('emergenciaNombre').value.trim(),
+          emergenciaParentesco: document.getElementById('emergenciaParentesco').value.trim(),
+          autorizacionRecojo: document.querySelector('input[name="autorizacionRecojo"]:checked').value,
+          autorizacionOtros: document.getElementById('autorizacionOtros').value.trim(),
+
+          voucherB64: voucher.b64,
+          voucherName: voucher.name
+        };
+
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "completarMatricula", codigo: codigoActual, ficha })
+        });
+        const data = await res.json();
+        toggleLoader(false);
+
+        if (data.success) {
+          document.getElementById('lblDatosPagoFinal').innerText = data.datosPago;
+          const btnUtiles = document.getElementById('btnDescargarUtiles');
+          if (data.linkUtiles && data.linkUtiles !== "#") {
+            btnUtiles.href = data.linkUtiles;
+            btnUtiles.classList.remove('hidden');
+          } else {
+            btnUtiles.classList.add('hidden');
+          }
+          document.getElementById('pasoFormulario').classList.add('hidden');
+          document.getElementById('pasoFinal').classList.remove('hidden');
+        } else {
+          mostrarModal("Error al guardar", data.message, "error");
+        }
+      } catch (err) {
+        toggleLoader(false);
+        mostrarModal("Error de envío", "Ocurrió un problema al subir los archivos. Verifica tu conexión.", "error");
       }
     }
 
